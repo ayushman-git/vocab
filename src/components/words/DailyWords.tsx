@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { getDailyWords, getShuffledWords, todayISO } from '../../lib/wordlist'
-import { lookupWord, getPhonetic, mapPOS } from '../../lib/dictionary'
+import { lookupWord, getPhonetic, getAudioUrl, mapPOS } from '../../lib/dictionary'
 import { useVocab } from '../../hooks/useVocab'
+import { AudioButton } from '../ui/AudioButton'
 
 interface DailyWordData {
   term: string
   phonetic: string
+  audioUrl: string
   partOfSpeech: string
   definition: string
   example: string
@@ -76,6 +78,7 @@ async function fetchWordData(term: string): Promise<DailyWordData | null> {
   return {
     term: entry.word,
     phonetic: getPhonetic(entry),
+    audioUrl: getAudioUrl(entry),
     partOfSpeech: meaning.partOfSpeech,
     definition: def.definition,
     example: def.example ?? '',
@@ -128,6 +131,7 @@ export function DailyWords() {
       example: w.example,
       partOfSpeech: mapPOS(w.partOfSpeech),
       phonetic: w.phonetic,
+      audioUrl: w.audioUrl || undefined,
       tags: ['daily'],
       notes: '',
     })
@@ -220,6 +224,7 @@ export function DailyWords() {
                   <div className="daily-word-meta">
                     <span className="daily-pos">{w.partOfSpeech}</span>
                     {w.phonetic && <span className="daily-phonetic">{w.phonetic}</span>}
+                    {w.audioUrl && <AudioButton url={w.audioUrl} />}
                   </div>
                   {isAdded ? (
                     <span className="daily-badge-added">✓ In library</span>

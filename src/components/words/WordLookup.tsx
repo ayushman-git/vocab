@@ -1,7 +1,8 @@
 import { useState, useRef, type KeyboardEvent } from 'react'
-import { lookupWord, getPhonetic, mapPOS, type DictEntry, type DictMeaning } from '../../lib/dictionary'
+import { lookupWord, getPhonetic, getAudioUrl, mapPOS, type DictEntry, type DictMeaning } from '../../lib/dictionary'
 import { useVocab } from '../../hooks/useVocab'
 import { Button } from '../ui/Button'
+import { AudioButton } from '../ui/AudioButton'
 
 interface WordLookupProps {
   onClose: () => void
@@ -49,6 +50,7 @@ export function WordLookup({ onClose }: WordLookupProps) {
       example: def.example ?? '',
       partOfSpeech: pos,
       phonetic: getPhonetic(entry),
+      audioUrl: getAudioUrl(entry) || undefined,
       tags: [],
       notes: '',
     })
@@ -84,6 +86,7 @@ export function WordLookup({ onClose }: WordLookupProps) {
 
   const primaryEntry = entries?.[0]
   const phonetic = primaryEntry ? getPhonetic(primaryEntry) : ''
+  const audioUrl = primaryEntry ? getAudioUrl(primaryEntry) : ''
 
   return (
     <div className="lookup-wrap">
@@ -114,7 +117,10 @@ export function WordLookup({ onClose }: WordLookupProps) {
       {primaryEntry && (
         <div className="lookup-word-header">
           <div className="lookup-word-term">{primaryEntry.word}</div>
-          {phonetic && <div className="lookup-phonetic">{phonetic}</div>}
+          <div className="lookup-word-meta">
+            {phonetic && <div className="lookup-phonetic">{phonetic}</div>}
+            {audioUrl && <AudioButton url={audioUrl} />}
+          </div>
         </div>
       )}
 

@@ -21,6 +21,19 @@ export function MultipleChoiceMode({ word, onRate, progress }: MultipleChoicePro
     setAttempted(false)
   }, [word.id, state.words])
 
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      const idx = ['1', '2', '3', '4'].indexOf(e.key)
+      if (idx !== -1 && choices[idx]) {
+        e.preventDefault()
+        handleSelect(choices[idx].id)
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [choices, selected])
+
   function handleSelect(id: string) {
     if (selected !== null && id !== word.id) return
     setSelected(id)
@@ -55,14 +68,15 @@ export function MultipleChoiceMode({ word, onRate, progress }: MultipleChoicePro
       </div>
 
       <div className="mc-choices">
-        {choices.map((c) => (
+        {choices.map((c, i) => (
           <button
             key={c.id}
             className={`mc-choice ${getChoiceClass(c.id)}`}
             onClick={() => handleSelect(c.id)}
             disabled={selected === word.id}
           >
-            {c.term}
+            <span className="choice-key">{i + 1}</span>
+            <span className="choice-term">{c.term}</span>
             <span className="choice-pos">{c.partOfSpeech}</span>
           </button>
         ))}

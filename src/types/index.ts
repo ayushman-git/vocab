@@ -32,6 +32,7 @@ export interface VocabWord {
   example: string
   partOfSpeech: PartOfSpeech
   phonetic?: string
+  audioUrl?: string
   tags: string[]
   notes: string
   masteryLevel: MasteryLevel

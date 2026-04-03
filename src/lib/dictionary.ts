@@ -69,3 +69,8 @@ const POS_MAP: Record<string, PartOfSpeech> = {
 export function mapPOS(pos: string): PartOfSpeech {
   return POS_MAP[pos.toLowerCase()] ?? 'other'
 }
+
+export function getAudioUrl(entry: DictEntry): string {
+  const p = entry.phonetics.find((ph) => ph.audio && ph.audio.trim() !== '')
+  return p?.audio ?? ''
+}

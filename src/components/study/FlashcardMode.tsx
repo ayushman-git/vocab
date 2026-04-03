@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import type { VocabWord, SRSQuality } from '../../types'
+import { AudioButton } from '../ui/AudioButton'
 
 interface FlashcardModeProps {
   word: VocabWord
@@ -8,15 +10,35 @@ interface FlashcardModeProps {
   progress: { current: number; total: number }
 }
 
-const RATINGS: { label: string; sub: string; q: SRSQuality; cls: string }[] = [
-  { label: 'Forgot',  sub: 'reset',     q: 1, cls: 'rate-forgot' },
-  { label: 'Hard',    sub: '~2 days',   q: 3, cls: 'rate-hard'   },
-  { label: 'Good',    sub: 'on track',  q: 4, cls: 'rate-good'   },
-  { label: 'Easy',    sub: 'boost',     q: 5, cls: 'rate-easy'   },
+const RATINGS: { label: string; sub: string; q: SRSQuality; cls: string; key: string }[] = [
+  { label: 'Forgot',  sub: 'reset',     q: 1, cls: 'rate-forgot', key: '1' },
+  { label: 'Hard',    sub: '~2 days',   q: 3, cls: 'rate-hard',   key: '2' },
+  { label: 'Good',    sub: 'on track',  q: 4, cls: 'rate-good',   key: '3' },
+  { label: 'Easy',    sub: 'boost',     q: 5, cls: 'rate-easy',   key: '4' },
 ]
 
 export function FlashcardMode({ word, showAnswer, onReveal, onRate, progress }: FlashcardModeProps) {
   const pct = (progress.current / progress.total) * 100
+
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (!showAnswer) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault()
+          onReveal()
+        }
+      } else {
+        const idx = ['1', '2', '3', '4'].indexOf(e.key)
+        if (idx !== -1) {
+          e.preventDefault()
+          onRate(RATINGS[idx].q)
+        }
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [showAnswer, onReveal, onRate])
 
   return (
     <div className="study-card">
@@ -31,14 +53,17 @@ export function FlashcardMode({ word, showAnswer, onReveal, onRate, progress }: 
       >
         <div className="card-pos">{word.partOfSpeech}</div>
 
-        <div className="card-term">{word.term}</div>
+        <div className="card-term-row">
+          <div className="card-term">{word.term}</div>
+          {word.audioUrl && <AudioButton url={word.audioUrl} className="card-audio-btn" />}
+        </div>
 
         {word.phonetic && !showAnswer && (
           <div className="card-phonetic">{word.phonetic}</div>
         )}
 
         {!showAnswer ? (
-          <div className="card-hint">tap to reveal</div>
+          <div className="card-hint">tap or <kbd>space</kbd> to reveal</div>
         ) : (
           <div className="card-back">
             {word.phonetic && (
@@ -60,6 +85,7 @@ export function FlashcardMode({ word, showAnswer, onReveal, onRate, progress }: 
         <div className="rating-row">
           {RATINGS.map((r) => (
             <button key={r.label} className={`rate-btn ${r.cls}`} onClick={() => onRate(r.q)}>
+              <span className="rate-key">{r.key}</span>
               {r.label}
             </button>
           ))}
