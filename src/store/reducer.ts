@@ -13,7 +13,6 @@ export function initialState(): AppState {
   return {
     ...persisted,
     activeSession: null,
-    currentView: 'home',
     filters: defaultFilters,
   }
 }
@@ -45,7 +44,6 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'START_SESSION':
       return {
         ...state,
-        currentView: 'study',
         sessions: [...state.sessions, action.session],
         activeSession: {
           session: action.session,
@@ -102,7 +100,6 @@ export function reducer(state: AppState, action: Action): AppState {
       const endedSession = { ...state.activeSession.session, endedAt: Date.now() }
       return {
         ...state,
-        currentView: 'home',
         stats: action.updatedStats,
         sessions: state.sessions.map((s) =>
           s.id === endedSession.id ? endedSession : s
@@ -110,9 +107,6 @@ export function reducer(state: AppState, action: Action): AppState {
         activeSession: null,
       }
     }
-
-    case 'NAVIGATE':
-      return { ...state, currentView: action.view }
 
     case 'SET_FILTER':
       return { ...state, filters: { ...state.filters, ...action.filters } }

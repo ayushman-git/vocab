@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { StudyMode } from '../../types'
 import { useSession } from '../../hooks/useSession'
 import { useStats } from '../../hooks/useStats'
@@ -21,6 +22,7 @@ export function StudyHub({ onClose }: { onClose: () => void }) {
   const { startSession }  = useSession()
   const { dueCount }      = useStats()
   const { allTags, words } = useVocab()
+  const navigate = useNavigate()
 
   function canUse(m: StudyMode) {
     return !(m === 'multiple-choice' && words.length < 4)
@@ -34,6 +36,7 @@ export function StudyHub({ onClose }: { onClose: () => void }) {
       return
     }
     onClose()
+    navigate('/study')
   }
 
   return (

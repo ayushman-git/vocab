@@ -1,3 +1,4 @@
+import { Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom'
 import { AppProvider, useApp } from './store/AppContext'
 import { HomePage } from './pages/HomePage'
 import { WordsPage } from './pages/WordsPage'
@@ -5,33 +6,35 @@ import { StudyPage } from './pages/StudyPage'
 import { useTheme } from './hooks/useTheme'
 
 function Nav() {
-  const { state, dispatch } = useApp()
-  const { currentView } = state
-  const nav = (view: typeof currentView) => dispatch({ type: 'NAVIGATE', view })
+  const { state } = useApp()
+  const navigate = useNavigate()
+  const location = useLocation()
   const { theme, toggle } = useTheme()
+
+  const at = (path: string) => location.pathname === path
 
   return (
     <nav className="app-nav">
-      <div className="nav-brand">
+      <div className="nav-brand" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
         Lexi<span>con</span>
       </div>
       <div className="nav-links">
         <button
-          className={`nav-link ${currentView === 'home' ? 'nav-link-active' : ''}`}
-          onClick={() => nav('home')}
+          className={`nav-link ${at('/') ? 'nav-link-active' : ''}`}
+          onClick={() => navigate('/')}
         >
           Overview
         </button>
         <button
-          className={`nav-link ${currentView === 'words' ? 'nav-link-active' : ''}`}
-          onClick={() => nav('words')}
+          className={`nav-link ${at('/library') ? 'nav-link-active' : ''}`}
+          onClick={() => navigate('/library')}
         >
           Library
         </button>
         {state.activeSession && (
           <button
-            className={`nav-link nav-link-live ${currentView === 'study' ? 'nav-link-active' : ''}`}
-            onClick={() => nav('study')}
+            className={`nav-link nav-link-live ${at('/study') ? 'nav-link-active' : ''}`}
+            onClick={() => navigate('/study')}
           >
             <span className="nav-live-dot" />
             Session
@@ -51,14 +54,16 @@ function Nav() {
 }
 
 function AppContent() {
-  const { state } = useApp()
   return (
     <div className="app">
       <Nav />
       <main className="app-main">
-        {state.currentView === 'home'  && <HomePage />}
-        {state.currentView === 'words' && <WordsPage />}
-        {state.currentView === 'study' && <StudyPage />}
+        <Routes>
+          <Route path="/"        element={<HomePage />} />
+          <Route path="/library" element={<WordsPage />} />
+          <Route path="/study"   element={<StudyPage />} />
+          <Route path="*"        element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
     </div>
   )

@@ -95,7 +95,6 @@ export interface ActiveSession {
 
 export interface AppState extends PersistedState {
   activeSession: ActiveSession | null
-  currentView: 'home' | 'words' | 'study'
   filters: WordFilters
 }
 
@@ -107,6 +106,5 @@ export type Action =
   | { type: 'START_SESSION'; session: StudySession; queue: string[] }
   | { type: 'SUBMIT_ANSWER'; quality: SRSQuality; updatedWord: VocabWord }
   | { type: 'END_SESSION'; summary: SessionSummary; updatedStats: UserStats }
-  | { type: 'NAVIGATE'; view: AppState['currentView'] }
   | { type: 'SET_FILTER'; filters: Partial<WordFilters> }
   | { type: 'SHOW_ANSWER' }
